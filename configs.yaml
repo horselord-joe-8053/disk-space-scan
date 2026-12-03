@@ -1,0 +1,45 @@
+# How often a new sample is taken, and how far back "increase" looks.
+period_minutes: 30
+
+# How many rows each list shows. The increase list may be shorter.
+top_n: 5
+
+# Gains under this many mebibytes are left out of the increase list. 0 keeps every positive gain.
+min_increase_mb: 100
+
+# Day window for the second increase list.
+last_specified_period: 2
+
+# The page and its API share this port.
+web_port: 47831
+
+# Internal-disk paths. du -sk -x, which does not follow symlinks.
+watch_paths:
+  - path: ~/Documents/My_Ultra_Arena_Fork
+    category: Project files
+  - path: ~/Documents/My_Ultra_Arena_Plus_Fork
+    category: Project files
+  - path: ~/anaconda3
+    category: Python distribution
+  - path: ~/projects/languages
+    category: Project files
+  - path: ~/Library/Application Support/Cursor
+    category: Cursor data
+  - path: ~/Library/Application Support/Google/Chrome
+    category: Chrome profile
+  - path: ~/.cache
+    category: Download caches
+  - path: ~/.cache/huggingface
+    category: Download caches
+  - path: ~/.cache/puppeteer
+    category: Browser binaries
+  - path: ~/.ollama/models
+    category: Local model weights
+  - path: /Applications
+    category: Installed apps
+  - path: /opt/homebrew
+    category: Homebrew packages
+  - path: /private/var
+    category: System files
+  - path: /System/Volumes/VM
+    category: Memory swapped to disk

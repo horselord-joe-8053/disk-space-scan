@@ -1,0 +1,71 @@
+---
+description: >-
+  Matt grill-me / grilling: multi-round design stress-test. Triggers on grill-me, /grill-me, /grilling,
+  grill me, grill-with-docs. Requires AskQuestion clickables for the whole frontier each round.
+alwaysApply: false
+---
+
+<h1 id="grillm-title" style="color:#0d47a1;font-size:1.5em;font-weight:700;border-bottom:2px solid #90caf9;padding-bottom:0.25em;margin-top:0">Grill-me (Matt) — clickable multiple choice</h1>
+
+## Document outline
+
+1. [When this rule runs](#grillm-when) — triggers vs align-requirements.
+2. [Skill chain](#grillm-skills) — grill-me → grilling.
+3. [AskQuestion protocol](#grillm-askquestion) — mandatory UI for every round.
+4. [After answers](#grillm-after) — record, next round, stop conditions.
+
+---
+
+<h2 id="grillm-when" style="color:#1565c0;font-size:1.22em;font-weight:650;border-left:4px solid #42a5f5;padding-left:10px;margin-top:1.1em">1. When this rule runs</h2>
+
+Run when the user **stress-tests a plan or design** or uses any of:
+
+- **`/grill-me`**, **`grill-me`**, **grill me**
+- **`/grilling`**, **grill this plan**, **grill-with-docs**
+- Explicit **“grill”** on an architecture, deploy step, or spec **before** implementation
+
+**Do not** use this rule for the **≤3 question** pre-implement gate — that is **`align-requirements`** (if present), not **`grilling`**.
+
+---
+
+<h2 id="grillm-skills" style="color:#1565c0;font-size:1.22em;font-weight:650;border-left:4px solid #42a5f5;padding-left:10px;margin-top:1.1em">2. Skill chain</h2>
+
+1. Read **`.agents/skills/grill-me/SKILL.md`** (Matt pocock; entrypoint).
+2. Immediately read and follow **`.agents/skills/grilling/SKILL.md`** — frontier rounds, design tree, facts via tools/subagents, **no implement** until shared understanding.
+
+If **`grilling`** or **`grill-me`** is missing, install:
+
+```bash
+npx skills add mattpocock/skills@grill-me -y -p
+npx skills add mattpocock/skills@grilling -y -p
+```
+
+---
+
+<h2 id="grillm-askquestion" style="color:#1565c0;font-size:1.22em;font-weight:650;border-left:4px solid #42a5f5;padding-left:10px;margin-top:1.1em">3. AskQuestion protocol (mandatory)</h2>
+
+The **`grilling`** skill’s Markdown Q-block format is **superseded in Cursor** by **`AskQuestion`** so the user gets **clickable** choices.
+
+**Each round (whole frontier):**
+
+1. Compute the **frontier** per **`grilling`** (only decisions whose prerequisites are settled).
+2. **Before** or in the same turn as your short chat intro, call **`AskQuestion`** once with **`questions`** = **every** frontier question in that round (do **not** split one round across multiple turns without the form).
+3. Per question:
+   - **`id`**: stable slug, e.g. `grill_q1_env_scope`, `grill_q2_fail_hard`.
+   - **`prompt`**: title + concise body (trade-offs, constraints). Put long context **above** the tool call in chat if needed; the prompt must still stand alone.
+   - **`options`**: **≥2** concrete choices; **first option** = your recommendation, label suffix **`(Recommended)`**.
+   - **`allow_multiple`**: `true` only when the decision is genuinely multi-select; otherwise `false`.
+4. **Forbidden:** listing the frontier only as prose / lettered bullets **without** **`AskQuestion`** (user must always get the click UI for decisions).
+5. **Wait** for **`AskQuestion`** results before the next grill round — do not assume answers.
+6. Open-ended edge cases: still use **`AskQuestion`** with the best **2–4** options plus the tool’s built-in **Other** for custom text.
+
+Optional chat line after the tool: one sentence — e.g. “Pick options in the form; I’ll record under **Decisions**.”
+
+---
+
+<h2 id="grillm-after" style="color:#1565c0;font-size:1.22em;font-weight:650;border-left:4px solid #42a5f5;padding-left:10px;margin-top:1.1em">4. After answers</h2>
+
+1. Summarize chosen options in chat (**one line per question**).
+2. If the subject is a **`docs/specs/*.md`** (or plan doc the user named), append **`## Decisions`** / bullets: `Q1 (id) → chosen label`.
+3. Recompute frontier → next **`AskQuestion`** round until empty.
+4. **Stop:** user confirms **shared understanding**; only then implement or run deploy changes unless they explicitly waive.
